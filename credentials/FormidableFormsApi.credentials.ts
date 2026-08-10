@@ -8,7 +8,10 @@ export class FormidableFormsApi implements ICredentialType {
 	name = 'formidableFormsApi';
 	displayName = 'Formidable Forms API';
 	documentationUrl = 'https://formidableforms.com/knowledgebase/n8n/';
-	icon: Icon = 'file:../nodes/FormidableForms/logo.svg';
+	icon: Icon = {
+		light: 'file:../nodes/FormidableForms/logo.svg',
+		dark: 'file:../nodes/FormidableForms/logo.dark.svg',
+	};
 	properties: INodeProperties[] = [
 		{
 			displayName: 'Token',
