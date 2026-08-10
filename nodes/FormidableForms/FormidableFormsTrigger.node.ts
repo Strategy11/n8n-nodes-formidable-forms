@@ -2,6 +2,7 @@ import {
 	ICredentialTestFunctions,
 	ICredentialsDecrypted,
 	IDataObject,
+	IHookFunctions,
 	INodeCredentialTestResult,
 	INodeType,
 	INodeTypeDescription,
@@ -15,7 +16,7 @@ export class FormidableFormsTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Formidable Forms Trigger',
 		name: 'formidableFormsTrigger',
-		icon: 'file:logo.svg',
+		icon: { light: 'file:logo.svg', dark: 'file:logo.dark.svg' },
 		group: ['trigger'],
 		version: 1,
 		description: 'Start a workflow when a Formidable Forms form action triggered',
@@ -44,6 +45,27 @@ export class FormidableFormsTrigger implements INodeType {
 		],
 		properties: []
 	}
+
+	/**
+	 * The webhook is registered on the Formidable Forms side: the user copies this node's
+	 * webhook URL into the n8n form action in their WordPress site. Formidable Forms exposes
+	 * no API for n8n to create or remove that form action remotely, so there is nothing to
+	 * register, verify, or clean up here. `checkExists` reports the webhook as already present
+	 * so n8n never attempts a remote registration it cannot perform.
+	 */
+	webhookMethods = {
+		default: {
+			async checkExists( this: IHookFunctions ): Promise<boolean> {
+				return true;
+			},
+			async create( this: IHookFunctions ): Promise<boolean> {
+				return true;
+			},
+			async delete( this: IHookFunctions ): Promise<boolean> {
+				return true;
+			},
+		},
+	};
 
 	methods = {
 		credentialTest: {
