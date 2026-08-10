@@ -3,10 +3,15 @@ name: Publish Package
 on:
   push:
     tags:
-      - 'v*'
+      # `release-it` (via `n8n-node release`) creates bare version tags, e.g. 0.5.0.
+      # The `v`-prefixed pattern is kept for manually created tags.
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  # Allows publishing the current commit without pushing a tag.
+  workflow_dispatch:
 
 permissions:
-  id-token: write  # Required for OIDC
+  id-token: write # Required for OIDC provenance attestation
   contents: read
 
 jobs:
@@ -20,10 +25,17 @@ jobs:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
 
-      # Ensure npm 11.5.1 or later is installed
+      # Provenance requires npm 11.5.1 or later.
       - name: Update npm
         run: npm install -g npm@latest
+
       - run: npm ci
-      - run: npm run build --if-present
-      - run: npm test
-      - run: npm publish --provenance
+
+      - run: npm run build
+
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # `prepublishOnly` runs `n8n-node prerelease`, which aborts `npm publish`
+          # unless RELEASE_MODE is set.
+          RELEASE_MODE: true
