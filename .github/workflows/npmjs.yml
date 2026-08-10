@@ -22,7 +22,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Matches ci.yml. Must stay recent enough for the npm version below.
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
       # Provenance requires npm 11.5.1 or later.
